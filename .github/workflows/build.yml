@@ -1,6 +1,15 @@
 name: Build site
 
-on: push
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -16,6 +25,10 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Check source formatting
+        if: github.event_name == 'pull_request'
+        run: npm run format:check
 
       - name: Check Astro types
         run: npm run check
