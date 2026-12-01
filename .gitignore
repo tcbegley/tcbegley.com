@@ -8,12 +8,9 @@
 # testing
 /coverage
 
-# next.js
-/.next/
-/out/
-
-# production
-/build
+# Astro
+/.astro/
+/dist/
 
 # misc
 .DS_Store
@@ -33,7 +30,6 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
-next-env.d.ts
 
 # Work in progress posts
 wip

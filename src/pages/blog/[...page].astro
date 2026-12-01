@@ -1,0 +1,11 @@
+---
+import type { GetStaticPathsOptions } from 'astro'
+import BlogListing from '../../components/BlogListing.astro'
+import { getPosts, postsPerPage } from '../../lib/blog'
+
+export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
+  return paginate(await getPosts(), { pageSize: postsPerPage })
+}
+---
+
+<BlogListing heading="Blog" page={Astro.props.page} />

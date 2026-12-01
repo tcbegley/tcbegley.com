@@ -1,0 +1,243 @@
+---
+import siteConfig from '../config'
+import MenuLinks from './MenuLinks.astro'
+import styles from './navbar.module.css'
+
+const { logoText, mainMenu } = siteConfig
+const [about, blog, ...more] = mainMenu
+---
+
+<header class={styles.header}>
+  <div class={styles.inner}>
+    <a class={styles.logo} href="/">
+      <svg
+        class={styles.mark}
+        width="8"
+        height="14"
+        viewBox="0 0 8 14"
+        aria-hidden="true"
+      >
+        <path
+          d="m2 3 4 4-4 4"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+      <span class={styles.word}>
+        <span class={styles.text}>{logoText}</span>
+        <span class={styles.cursor} aria-hidden="true"></span>
+      </span>
+    </a>
+    <div class={styles.right}>
+      <nav aria-label="Main navigation">
+        <ul class="desktop">
+          <MenuLinks links={[about, blog]} />
+          <li>
+            <details>
+              <summary>
+                More
+                <svg
+                  width="10"
+                  height="10"
+                  viewBox="0 0 10 10"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="m2 3.75 3 3 3-3"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </summary>
+              <ul class="dropdown">
+                <MenuLinks links={more} />
+              </ul>
+            </details>
+          </li>
+        </ul>
+        <details class="mobile">
+          <summary aria-label="Menu">
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 48 48"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path d="M4 34H40V30H4V34ZM4 24H40V20H4V24ZM4 10V14H40V10H4Z" />
+            </svg>
+          </summary>
+          <ul class="dropdown">
+            <MenuLinks links={mainMenu} />
+          </ul>
+        </details>
+      </nav>
+      <noscript>
+        <style is:inline>
+          #theme-toggle {
+            visibility: hidden;
+          }
+        </style>
+      </noscript>
+      <button type="button" id="theme-toggle" aria-label="Toggle color theme">
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 48 48"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path
+            d="M22 41C32.4934 41 41 32.4934 41 22C41 11.5066 32.4934 3 22
+          3C11.5066 3 3 11.5066 3 22C3 32.4934 11.5066 41 22 41ZM7 22C7
+          13.7157 13.7157 7 22 7V37C13.7157 37 7 30.2843 7 22Z"
+          />
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('#theme-toggle')
+  if (toggle) {
+    toggle.addEventListener('click', () => {
+      const root = document.documentElement
+      const theme = root.dataset.theme === 'light' ? 'dark' : 'light'
+      root.dataset.theme = theme
+      try {
+        localStorage.setItem('theme', theme)
+      } catch {
+        // Theme still works for the current page.
+      }
+    })
+  }
+
+  for (const menu of document.querySelectorAll<HTMLDetailsElement>(
+    'header nav details',
+  )) {
+    const summary = menu.querySelector('summary')
+    menu.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && menu.open) {
+        menu.open = false
+        summary?.focus()
+      }
+    })
+    document.addEventListener('click', (event) => {
+      if (event.target instanceof Node && !menu.contains(event.target)) {
+        menu.open = false
+      }
+    })
+  }
+</script>
+
+<style>
+  :where(nav ul) {
+    margin: 0;
+    list-style: none;
+  }
+
+  .desktop {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin-right: 18px;
+    padding: 0 27px 0 0;
+    border-right: 1px solid;
+  }
+
+  .desktop summary {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .desktop > :global(li > a) {
+    display: block;
+  }
+
+  .mobile {
+    display: none;
+  }
+
+  summary {
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary svg,
+  button svg {
+    display: block;
+  }
+
+  .dropdown {
+    position: absolute;
+    right: 70px;
+    top: 35px;
+    width: max-content;
+    padding: 5px;
+    text-align: left;
+    background: var(--color-bg-nav);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+    border-radius: 5px;
+    z-index: 1;
+  }
+
+  .dropdown :global(a) {
+    display: block;
+    padding: 10px;
+    line-height: 1.54;
+    border-radius: 3px;
+  }
+
+  .desktop .dropdown :global(a:hover) {
+    background: var(--color-bg-secondary);
+  }
+
+  button {
+    padding: 0 5px;
+    background: none;
+    color: inherit;
+    border: 0;
+    cursor: pointer;
+  }
+
+  @media (max-width: 684px) {
+    .desktop {
+      display: none;
+    }
+
+    .mobile {
+      display: block;
+      margin-right: 10px;
+    }
+
+    .mobile[open] summary::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: rgb(0 0 0 / 20%);
+    }
+
+    .mobile .dropdown {
+      top: 0;
+      right: 0;
+      padding: 0;
+      box-shadow: none;
+    }
+
+    .mobile .dropdown :global(a) {
+      padding: 10px 15px;
+    }
+  }
+</style>

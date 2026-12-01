@@ -1,7 +1,6 @@
 ---
 title: 'Bayesian billiards'
-path: '/blog/posts/bayesian-billiards'
-date: '2020-12-06 08:00:00'
+date: '2020-12-06T08:00:00Z'
 author: 'Tom'
 excerpt:
   'In his seminal paper "An Essay towards solving a Problem in the Doctrine of
@@ -9,6 +8,8 @@ excerpt:
   thrown randomly onto a billiards table. '
 tags: ['bayesian statistics', 'interactive']
 ---
+
+import BilliardsContainer from '../../components/blog/billiards-container.jsx'
 
 In his seminal [paper][bayes-paper] "An Essay towards solving a Problem in the
 Doctrine of Chances", [Thomas Bayes][bayes] introduced a thought experiment
@@ -34,7 +35,10 @@ enjoyable read):
 > Where do you think the line might be, and what should be your probability of
 > the next red ball falling to the left of the line.
 
-<BilliardsContainer />
+<BilliardsContainer client:visible />
+
+The balls collide in the animation, but the probability model below assumes
+independent throws.
 
 Let's set up some notation so that we can discuss possible solutions. First
 we'll denote the position of the white ball by $\theta$. The exact length of the

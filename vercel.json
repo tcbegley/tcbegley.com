@@ -1,0 +1,28 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "astro",
+  "redirects": [
+    {
+      "source": "/blog/:slug(election-modelling-[123]|bayesian-billiards|mcmc-part-[12])",
+      "destination": "/blog/posts/:slug",
+      "permanent": true
+    },
+    {
+      "source": "/tags/:tag",
+      "destination": "/blog/tags/:tag",
+      "permanent": true
+    },
+    {
+      "source": "/blog",
+      "has": [{ "type": "query", "key": "page", "value": "(?<page>[2-9]|[1-9][0-9]+)" }],
+      "destination": "/blog/:page",
+      "permanent": true
+    },
+    {
+      "source": "/blog/tags/:tag",
+      "has": [{ "type": "query", "key": "page", "value": "(?<page>[2-9]|[1-9][0-9]+)" }],
+      "destination": "/blog/tags/:tag/:page",
+      "permanent": true
+    }
+  ]
+}

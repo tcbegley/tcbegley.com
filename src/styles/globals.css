@@ -1,13 +1,6 @@
 :root {
-  --phoneWidth: (max-width: 684px);
-  --tabletWidth: (max-width: 900px);
-}
-
-@custom-media --phone (width <= 684px);
-@custom-media --tablet (width <= 900px);
-
-body,
-body[data-theme='light'] {
+  --page-title-size: 2.625rem;
+  color-scheme: light;
   --color-text-primary: #222222;
   --color-text-secondary: #008000;
   --color-bg-primary: #ffffff;
@@ -16,7 +9,8 @@ body[data-theme='light'] {
   --border-color: #dcdcdc;
 }
 
-body[data-theme='dark'] {
+:root[data-theme='dark'] {
+  color-scheme: dark;
   --color-text-primary: #e3e3ed;
   --color-text-secondary: #30c030;
   --color-bg-primary: #292a2d;
@@ -38,8 +32,15 @@ html {
 body {
   margin: 0;
   padding: 0;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Roboto', 'Segoe UI',
-    Helvetica, Arial, sans-serif;
+  font-family:
+    'Inter',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Roboto',
+    'Segoe UI',
+    Helvetica,
+    Arial,
+    sans-serif;
   font-size: 1rem;
   font-weight: 500;
   line-height: 1.54;
@@ -50,10 +51,6 @@ body {
   -webkit-font-smoothing: antialiased;
   -webkit-overflow-scrolling: touch;
   -webkit-text-size-adjust: 100%;
-
-  @media (--phone) {
-    font-size: 1rem;
-  }
 }
 
 h1,
@@ -68,7 +65,7 @@ h6 {
 }
 
 h1 {
-  font-size: 2.625rem;
+  font-size: var(--page-title-size);
 }
 
 h2 {
@@ -83,9 +80,9 @@ h4 {
   font-size: 1.125rem;
 }
 
-@media (--phone) {
-  h1 {
-    font-size: 2rem;
+@media (max-width: 684px) {
+  :root {
+    --page-title-size: 2rem;
   }
 
   h2 {
@@ -136,7 +133,7 @@ pre {
   font-size: 0.9rem;
   overflow: auto;
 
-  @media (--phone) {
+  @media (max-width: 684px) {
     white-space: pre-wrap;
     word-wrap: break-word;
   }
@@ -155,7 +152,7 @@ ol {
   margin-left: 40px;
   padding: 0;
 
-  @media (--phone) {
+  @media (max-width: 684px) {
     margin-left: 20px;
   }
 }
@@ -167,30 +164,27 @@ ol ol {
 button,
 input,
 textarea {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Roboto', 'Segoe UI',
-    Helvetica, Arial, sans-serif;
+  font-family:
+    'Inter',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Roboto',
+    'Segoe UI',
+    Helvetica,
+    Arial,
+    sans-serif;
 }
 
 hr {
   width: 100%;
   border: none;
-  background: var(--light-border-color);
+  background: var(--border-color);
   height: 1px;
-
-  .dark-theme & {
-    background: var(--dark-border-color);
-  }
 }
 
-.gif-container {
-  border: 8px solid white;
-  border-radius: 8px;
-  background: white;
-  box-sizing: content-box;
-}
-
-#photo-gallery img {
-  max-width: none;
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 
 .sr-only {

@@ -1,7 +1,6 @@
 ---
 title: 'Implementing MCMC - Hamiltonian Monte Carlo'
-path: '/blog/posts/mcmc-part-2'
-date: '2021-01-21 08:00:00'
+date: '2021-01-21T08:00:00Z'
 author: 'Tom'
 excerpt:
   'This post is about Hamiltonian Monte Carlo, an MCMC algorithm that builds on
@@ -13,7 +12,7 @@ tags: ['algorithms', 'bayesian statistics']
 This post is about Hamiltonian Monte Carlo, an MCMC algorithm that builds on the
 Metropolis algorithm, but uses information about the geometry of the posterior
 to make better proposals. If you are unfamiliar with the Metropolis algorithm,
-check out the [previous post in this series](/blog/mcmc-part-1). We'll start by
+check out the [previous post in this series](/blog/posts/mcmc-part-1). We'll start by
 understanding how the algorithm works, what problems it solves, then finish up
 with a simple implementation.
 
@@ -113,7 +112,7 @@ samples1 = metropolis(target, lambda: np.array([3, 0]), NormalProposal(1))
 We can see what's going on by animating the samplers. The underlying contour
 plot shows the target density
 
-![MCMC animation on donut shaped target](/images/blog/mcmc2/donut_mcmc.gif)
+<img src="/images/blog/mcmc2/donut_mcmc.gif" alt="MCMC animation on donut shaped target" width="1200" height="600" loading="lazy">
 
 Using both small and large jumps to generate proposals results in highly
 correlated samples. In the former case, each proposal is not very different from
@@ -139,7 +138,7 @@ This is arguably the simplest high-dimensional probability distribution we might
 like to sample from. Let's look at how the distribution of distance to the
 origin in a sample changes as we increase the dimension.
 
-![histograms of standard normal samples in increasing dimensions](/images/blog/mcmc2/normal_sample_radius.png)
+![histograms of standard normal samples in increasing dimensions](../../assets/blog/mcmc2/normal_sample_radius.png)
 
 What we see from the histograms is that as the dimension increases, the samples
 become concentrated in an annular region further and further from the origin.
@@ -254,8 +253,10 @@ that are independent of $q$ and $p$.
 Hamilton's equations tell us how the system evolves in phase space. We have
 
 $$
-    \frac{d q}{d t} = \frac{\partial H}{\partial p} \\
-    \frac{d p}{d t} = -\frac{\partial H}{\partial q}
+\begin{aligned}
+    \frac{d q}{d t} &= \frac{\partial H}{\partial p} \\
+    \frac{d p}{d t} &= -\frac{\partial H}{\partial q}
+\end{aligned}
 $$
 
 Given a sample $q^{(i)}$ (I'm switching to indexing samples with $i$ to avoid a
@@ -286,9 +287,11 @@ to update $q$, then taking another half step with $p$ using the updated $q$. In
 other words
 
 $$
-    \tilde p = p_n - \frac{\varepsilon}{2} \frac{\partial H}{\partial q}(q_n, p_n) \\
-    q_{n+1} = q_n + \varepsilon \frac{\partial H}{\partial p}(q_n, \tilde p) \\
-    p_{n+1} = \tilde p - \frac{\varepsilon}{2} \frac{\partial H}{\partial q}(q_{n+1}, \tilde p)
+\begin{aligned}
+    \tilde p &= p_n - \frac{\varepsilon}{2} \frac{\partial H}{\partial q}(q_n, p_n) \\
+    q_{n+1} &= q_n + \varepsilon \frac{\partial H}{\partial p}(q_n, \tilde p) \\
+    p_{n+1} &= \tilde p - \frac{\varepsilon}{2} \frac{\partial H}{\partial q}(q_{n+1}, \tilde p)
+\end{aligned}
 $$
 
 We can test this with an extremely simple Hamiltonian
@@ -305,7 +308,7 @@ does deviate from the analytic solution at times more than the leapfrog
 integrator, while the leapfrog integrator's trajectory is very difficult to
 distinguish from the analytic solution.
 
-![animation of three integrators](/images/blog/mcmc2/integrator.gif)
+<img src="/images/blog/mcmc2/integrator.gif" alt="animation of three integrators" width="1200" height="382" loading="lazy">
 
 The reason the leapfrog integrator performs better than the modified Euler
 method is because in addition to being volume preserving it is also
@@ -408,7 +411,7 @@ and use the end point as a proposal in the Metropolis algorithm. In the
 animation, the trajectory flashes green or red depending on whether the proposal
 is accepted or rejected respectively.
 
-![HMC on donut shaped target](/images/blog/mcmc2/donut_hmc.gif)
+<img src="/images/blog/mcmc2/donut_hmc.gif" alt="HMC on donut shaped target" width="1200" height="1200" loading="lazy">
 
 We see that not only is the acceptance rate very high, but also the Markov chain
 quickly finds its way around the donut and covers parameter space quite evenly.
@@ -425,7 +428,7 @@ is a much better measure of the quality of our sample than the raw sample size.
 Let's finish up by comparing the two Random Walk Metropolis algorithms with
 different scales from earlier to Hamiltonian Monte Carlo.
 
-![animated comparison of algorithms](/images/blog/mcmc2/donut_compare.gif)
+<img src="/images/blog/mcmc2/donut_compare.gif" alt="animated comparison of algorithms" width="1200" height="467" loading="lazy">
 
 Even for this simple example the results are pretty striking. Random Walk
 Metropolis with small jumps makes small and limited progress around the donut in
@@ -483,16 +486,20 @@ $q_n \approx q(n\varepsilon)$ and $p_n \approx p(n\varepsilon)$ via the
 recurrence relations
 
 $$
-    q_{n+1} = q_n + \varepsilon \frac{\partial H}{\partial p}(q_n, p_n) \\
-    p_{n+1} = p_n - \varepsilon \frac{\partial H}{\partial q}(q_n, p_n)
+\begin{aligned}
+    q_{n+1} &= q_n + \varepsilon \frac{\partial H}{\partial p}(q_n, p_n) \\
+    p_{n+1} &= p_n - \varepsilon \frac{\partial H}{\partial q}(q_n, p_n)
+\end{aligned}
 $$
 
 As we saw this method can accumulate error leading to divergence. A modification
 to Euler's method sees us instead update $p$ using the updated value $q_{n+1}$
 
 $$
-    q_{n+1} = q_n + \varepsilon \frac{\partial H}{\partial p}(q_n, p_n) \\
-    p_{n+1} = p_n - \varepsilon \frac{\partial H}{\partial q}(\mathbf{q_{n+1}}, p_n)
+\begin{aligned}
+    q_{n+1} &= q_n + \varepsilon \frac{\partial H}{\partial p}(q_n, p_n) \\
+    p_{n+1} &= p_n - \varepsilon \frac{\partial H}{\partial q}(\mathbf{q_{n+1}}, p_n)
+\end{aligned}
 $$
 
 This method is volume preserving, which results in much better guarantees on the

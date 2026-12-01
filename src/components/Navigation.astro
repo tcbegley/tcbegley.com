@@ -1,0 +1,40 @@
+---
+import styles from './navigation.module.css'
+
+interface Link {
+  path: string
+  label: string
+}
+
+interface Props {
+  previous?: Link
+  next?: Link
+}
+
+const { previous, next } = Astro.props
+---
+
+{(previous || next) && (
+  <nav class={styles.navigation} aria-label="Blog navigation">
+    {previous && (
+      <span class={styles.button}>
+        <a href={previous.path}>
+          <span class={styles.iconPrev} aria-hidden="true">
+            ←
+          </span>
+          <span class={styles.buttonText}>{previous.label}</span>
+        </a>
+      </span>
+    )}
+    {next && (
+      <span class={styles.button}>
+        <a href={next.path}>
+          <span class={styles.buttonText}>{next.label}</span>
+          <span class={styles.iconNext} aria-hidden="true">
+            →
+          </span>
+        </a>
+      </span>
+    )}
+  </nav>
+)}

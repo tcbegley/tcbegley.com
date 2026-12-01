@@ -9,15 +9,16 @@ jobs:
   format:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v5
 
-      - name: Use Node.js 17
-        uses: actions/setup-node@v1
+      - name: Use Node.js 24
+        uses: actions/setup-node@v5
         with:
-          node-version: 17.x
+          node-version: 24.x
+          cache: npm
 
-      - name: Install Prettier
-        run: npm install prettier
+      - name: Install dependencies
+        run: npm ci
 
       - name: Format source
         run: npm run format
@@ -31,7 +32,7 @@ jobs:
           commit_options: "--no-verify --signoff"
 
           # Optional glob pattern of files which should be added to the commit
-          file_pattern: src public next.config.js
+          file_pattern: src public astro.config.mjs
 
           # Optional local file path to the repository
           repository: .

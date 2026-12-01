@@ -4,6 +4,7 @@
   align-items: center;
   justify-content: space-between;
   position: relative;
+  z-index: 1;
   padding: 20px;
 
   a {
@@ -24,35 +25,68 @@
   display: flex;
   align-items: center;
   text-decoration: none;
+  min-height: 31px;
   font-weight: 700;
-
-  & img {
-    height: 44px;
-  }
 }
 
 .mark {
-  margin-right: 5px;
-  margin-top: 3px;
+  margin: 2px 5px 0 0;
+}
+
+.word {
+  position: relative;
+  padding-right: 15px;
 }
 
 .cursor {
-  display: inline-block;
+  position: absolute;
+  top: 50%;
+  left: calc(100% - 10px);
+  translate: 0 -50%;
   width: 10px;
   height: 1rem;
   background: #59b24d;
-  margin-left: 5px;
   border-radius: 1px;
-  animation: cursor 1s infinite;
 }
 
-.text,
-.mark {
+.text {
+  display: block;
   font-size: 18px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .text {
+    animation: type 560ms steps(8);
+  }
+
+  .cursor {
+    animation:
+      cursor 1s infinite,
+      type-cursor 560ms steps(8);
+  }
+}
+
+@keyframes type-cursor {
+  from {
+    left: 5px;
+  }
+  to {
+    left: calc(100% - 10px);
+  }
+}
+
+@keyframes type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
 }
 
 .right {
   display: flex;
+  align-items: center;
   position: relative;
 }
 

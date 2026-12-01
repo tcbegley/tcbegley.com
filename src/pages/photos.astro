@@ -1,0 +1,65 @@
+---
+import { FLICKR_API_KEY } from 'astro:env/server'
+import Article from '../components/Article.astro'
+import PhotoGallery from '../components/PhotoGallery'
+import SiteLayout from '../layouts/SiteLayout.astro'
+import { getFlickrPhotos } from '../lib/flickr'
+
+const photos = FLICKR_API_KEY ? await getFlickrPhotos(FLICKR_API_KEY) : []
+---
+
+<SiteLayout title="Photos">
+  <Article title="Photos">
+    <p>
+      I'm a keen amateur photographer. On this page you can find a few of the
+      photos I've taken over the years.
+      {photos.length > 0 && ' Click a photo to see it in more detail.'}
+    </p>
+    <p>
+      All of these photos are also available on my{' '}
+      <a href="https://flickr.com/photos/149210668@N06/">Flickr</a> account.
+    </p>
+    {photos.length > 0 ? (
+      <div class="gallery">
+        <PhotoGallery photos={photos} client:load />
+      </div>
+    ) : (
+      <p>
+        The gallery is unavailable here. You can still browse my photos on
+        Flickr.
+      </p>
+    )}
+  </Article>
+</SiteLayout>
+
+<style>
+  .gallery :global(.photo-thumbnail) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    padding: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .gallery :global(.photo-thumbnail:focus-visible) {
+    position: relative;
+    outline: 3px solid white;
+    outline-offset: -4px;
+  }
+
+  .gallery :global(.photo-thumbnail:focus-visible)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    box-shadow: inset 0 0 0 2px black;
+    pointer-events: none;
+  }
+
+  .gallery :global(img) {
+    border: none;
+    border-radius: 0;
+    background: none;
+  }
+</style>

@@ -1,0 +1,19 @@
+---
+import type { GetStaticPathsOptions } from 'astro'
+import BlogListing from '../../../../components/BlogListing.astro'
+import { getPostsByTag, postsPerPage } from '../../../../lib/blog'
+
+export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
+  return [...(await getPostsByTag())].flatMap(([tag, { label, posts }]) =>
+    paginate(posts, {
+      params: { tag },
+      props: { label },
+      pageSize: postsPerPage,
+    }),
+  )
+}
+
+const { page, label } = Astro.props
+---
+
+<BlogListing heading={`Posts tagged “${label}”`} page={page} />

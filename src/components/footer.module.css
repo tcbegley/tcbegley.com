@@ -8,7 +8,7 @@
   left: 0;
   height: 20px;
 
-  @media (--phone) {
+  @media (max-width: 684px) {
     display: flex;
     flex-direction: column;
   }

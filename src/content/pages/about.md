@@ -4,7 +4,8 @@ date: '2020-01-03'
 author: 'Tom'
 ---
 
-I am currently working at a stealth AI startup in the life sciences space.
+I am currently a software engineer at [Perceptic](https://perceptic.com). We are
+building software to accelerate drug discovery with AI.
 
 Previously I worked in the Advanced Analytics team at [Cerberus Technology
 Solutions][cts], where I built LLM-powered workflow automation products, and statistical
