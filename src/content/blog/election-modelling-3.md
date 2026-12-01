@@ -1,7 +1,6 @@
 ---
 title: 'Election Modelling - Part 3'
-path: '/blog/posts/election-modelling-part-3'
-date: '2019-12-09 08:00:00'
+date: '2019-12-09T08:00:00Z'
 author: 'Tom'
 excerpt:
   'This is the third and final post in a series on election modelling;
@@ -224,7 +223,7 @@ $\theta$. Now if we observed three heads in a row, instead of estimating
 $\theta = 1.0$, we obtain a $\mathrm{Beta}(13, 10)$ posterior on $\theta$, which
 has mean $0.565$. The full posterior looks like the below figure.
 
-![low data posterior](/images/blog/em3/low-data-posterior.png)
+![low data posterior](../../assets/blog/em3/low-data-posterior.png)
 
 Here we see the regularising effect of the prior. Our knowledge of the situation
 pulls our estimates away from the extreme solutions suggested by the small

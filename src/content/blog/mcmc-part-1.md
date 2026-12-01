@@ -1,7 +1,6 @@
 ---
 title: 'Implementing MCMC - the Metropolis algorithm'
-path: '/blog/posts/mcmc-part-1'
-date: '2021-01-19 08:00:00'
+date: '2021-01-19T08:00:00Z'
 author: 'Tom'
 excerpt:
   "I'm a big fan of probabilistic modelling and Bayesian inference. In fact at
@@ -364,7 +363,7 @@ samples = metropolis(
 I ran this four times with different starting points each time. The results are
 shown below
 
-![random walk metropolis animation](/images/blog/mcmc1/rw-metropolis.gif)
+<img src="/images/blog/mcmc1/rw-metropolis.gif" alt="random walk metropolis animation" width="600" height="600" loading="lazy">
 
 You can see from the animation that the early samples, when the chain is still
 finding its way to the high density region of the target distribution are not
@@ -402,15 +401,17 @@ labels = np.random.binomial(1, p=sigmoid(data @ beta + alpha))
 
 This gives us ten data points with five belonging to each class
 
-![scatter plot of 2D data](/images/blog/mcmc1/data.png)
+![scatter plot of 2D data](../../assets/blog/mcmc1/data.png)
 
 Let's see if we can separate them with a logistic regression model. A standard
 setup would be something like the following
 
 $$
-    \alpha \sim \mathcal{N}(0, 5^2) \\
-    \beta_i \sim \mathcal{N}(0, 5^2) \\
-    y_i \sim \mathrm{Bernoulli}\left(\frac{1}{1 + \exp(-(\alpha + \beta^T x_i))}\right)
+\begin{aligned}
+    \alpha &\sim \mathcal{N}(0, 5^2) \\
+    \beta_i &\sim \mathcal{N}(0, 5^2) \\
+    y_i &\sim \mathrm{Bernoulli}\left(\frac{1}{1 + \exp(-(\alpha + \beta^T x_i))}\right)
+\end{aligned}
 $$
 
 We want to sample from $p(\alpha, \beta | \mathbf y, \mathbf x)$. Let
@@ -496,7 +497,7 @@ and then averaging the predictions. The result of doing this in our case
 (discarding the first 10,000 samples to minimise bias from the initialisation)
 is shown below.
 
-![logistic regression prediction heatmap](/images/blog/mcmc1/logistic-heatmap.png)
+![logistic regression prediction heatmap](../../assets/blog/mcmc1/logistic-heatmap.png)
 
 There we have it, a simple logistic regression solved by MCMC. From the heatmap
 you can see there is some uncertainty in the decision boundary, a consequence of

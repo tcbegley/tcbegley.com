@@ -1,153 +1,112 @@
-import * as d3 from 'd3'
+import { advanceBalls, ballRadius, createBalls } from './billiards-physics'
 
-import styles from './billiards-visualisation.module.css'
+const duration = 4
+// At launch speed a ball moves only a few pixels per physics step.
+const maxStep = 1 / 240
+const whitePalette = ['#ffffff', '#eeeae2', '#9b9893', '#535257']
+const redPalette = ['#ff9e94', '#e62b38', '#a0081c', '#460713']
 
-class BilliardsVisualisation {
-  props
-  canvas
-  ctx
-  time
+function drawBall(ctx, { x, y }, palette) {
+  const r = ballRadius
+  const body = ctx.createRadialGradient(
+    x - r * 0.38,
+    y - r * 0.48,
+    0,
+    x - r * 0.2,
+    y - r * 0.24,
+    r * 1.27,
+  )
+  body.addColorStop(0, palette[0])
+  body.addColorStop(0.4, palette[1])
+  body.addColorStop(0.75, palette[2])
+  body.addColorStop(1, palette[3])
 
-  constructor(containerEl, props) {
-    this.props = props
-    this.canvas = d3.select(`.${styles.canvas}`).node()
-      ? d3.select(`.${styles.canvas}`)
-      : d3
-          .select(containerEl)
-          .append('canvas')
-          .attr('class', styles.canvas)
-          .attr('width', props.width)
-          .attr('height', props.height)
-    this.ctx = this.canvas.node().getContext('2d')
-    this.white = null
+  ctx.save()
+  ctx.shadowColor = 'rgb(0 0 0 / 45%)'
+  ctx.shadowBlur = 4
+  ctx.shadowOffsetY = 2
+  ctx.fillStyle = body
+  ctx.beginPath()
+  ctx.arc(x, y, r, 0, 2 * Math.PI)
+  ctx.fill()
+  ctx.restore()
 
-    console.log(styles.canvas)
+  const glintX = x - r * 0.35
+  const glintY = y - r * 0.48
+  const glint = ctx.createRadialGradient(
+    glintX,
+    glintY,
+    0,
+    glintX,
+    glintY,
+    r * 0.32,
+  )
+  glint.addColorStop(0, 'rgb(255 255 255 / 95%)')
+  glint.addColorStop(1, 'rgb(255 255 255 / 0%)')
+  ctx.fillStyle = glint
+  ctx.beginPath()
+  ctx.ellipse(glintX, glintY, r * 0.32, r * 0.2, -0.4, 0, 2 * Math.PI)
+  ctx.fill()
+}
 
-    this.setWhite = this.setWhite.bind(this)
-    this.drawWhiteLine = this.drawWhiteLine.bind(this)
+export default class BilliardsVisualisation {
+  constructor(canvas, setData) {
+    this.width = canvas.width
+    this.height = canvas.height
+    this.ctx = canvas.getContext('2d')
+    this.setData = setData
+    this.whiteX = null
   }
 
-  drawWhiteLine() {
-    const { ctx, props, white } = this
-    if (white !== null) {
-      ctx.beginPath()
-      ctx.moveTo(white.x, 0)
-      ctx.lineTo(white.x, props.height)
-      ctx.strokeStyle = 'white'
-      ctx.stroke()
+  drawTable() {
+    const { ctx, width, height, whiteX } = this
+    ctx.clearRect(0, 0, width, height)
+    if (whiteX === null) return
+    ctx.beginPath()
+    ctx.moveTo(whiteX, 0)
+    ctx.lineTo(whiteX, height)
+    ctx.strokeStyle = 'white'
+    ctx.stroke()
+  }
+
+  animate(balls, palette, onStop) {
+    const { ctx, width, height } = this
+    let elapsed = 0
+    const start = performance.now()
+    const tick = (now) => {
+      const end = Math.min(duration, (now - start) / 1000)
+      while (elapsed < end) {
+        const step = Math.min(maxStep, end - elapsed)
+        const speed = 1 - (elapsed + step / 2) / duration
+        advanceBalls(balls, width, height, step * speed)
+        elapsed += step
+      }
+
+      this.drawTable()
+      for (const ball of balls) drawBall(ctx, ball, palette)
+      if (elapsed < duration) requestAnimationFrame(tick)
+      else onStop()
     }
-  }
-
-  setWhite(state) {
-    this.white = state
+    requestAnimationFrame(tick)
   }
 
   addWhiteBall() {
-    const { ctx, props, setWhite, drawWhiteLine } = this
-    setWhite(null)
-
-    let white = {
-      x: 10 + Math.random() * (this.props.width - 20),
-      y: 10 + Math.random() * (this.props.height - 20),
-      r: 10,
-      vx: Math.random() * 5 + 5,
-      vy: Math.random() * 5 + 5,
-    }
-
-    requestAnimationFrame(tick)
-    const endTime = Date.now() + 4000
-    function tick() {
-      ctx.clearRect(0, 0, props.width, props.height)
-      ctx.fillStyle = 'white'
-      ctx.beginPath()
-      ctx.arc(white.x, white.y, white.r, 0, 2 * Math.PI)
-      ctx.fill()
-
-      if (
-        (white.x - white.r <= 0 && white.vx < 0) ||
-        (white.x + white.r >= props.width && white.vx > 0)
-      ) {
-        white.vx = -white.vx
-      }
-      if (
-        (white.y - white.r <= 0 && white.vy < 0) ||
-        (white.y + white.r >= props.height && white.vy > 0)
-      ) {
-        white.vy = -white.vy
-      }
-
-      const now = Date.now()
-      white.x = white.x + (white.vx * (endTime - now)) / 4000
-      white.y = white.y + (white.vy * (endTime - now)) / 4000
-      if (now < endTime) {
-        requestAnimationFrame(tick)
-      } else {
-        ctx.clearRect(0, 0, props.width, props.height)
-        setWhite({ x: white.x })
-        drawWhiteLine()
-        props.setData({ white: white.x / props.width })
-      }
-    }
+    this.whiteX = null
+    const balls = createBalls(1, this.width, this.height, [900, 1100])
+    this.animate(balls, whitePalette, () => {
+      this.whiteX = balls[0].x
+      this.drawTable()
+      this.setData({ white: this.whiteX / this.width })
+    })
   }
 
   addRedBalls() {
-    let reds = []
-
-    for (let i = 0; i < 5; i++) {
-      reds.push({
-        x: 10 + Math.random() * (this.props.width - 20),
-        y: 10 + Math.random() * (this.props.height - 20),
-        r: 10,
-        vx: Math.random() * 5 + 5,
-        vy: Math.random() * 5 + 5,
+    const balls = createBalls(5, this.width, this.height)
+    this.animate(balls, redPalette, () => {
+      this.setData({
+        white: this.whiteX / this.width,
+        reds: balls.map((ball) => ball.x / this.width),
       })
-    }
-
-    requestAnimationFrame(tick)
-    const { ctx, props, white, drawWhiteLine } = this
-    const endTime = Date.now() + 4000
-    function tick() {
-      ctx.clearRect(0, 0, props.width, props.height)
-      drawWhiteLine()
-      ctx.fillStyle = '#ff2c28'
-
-      const now = Date.now()
-
-      reds.forEach((r) => {
-        ctx.beginPath()
-        ctx.arc(r.x, r.y, r.r, 0, 2 * Math.PI)
-        ctx.fill()
-
-        if (
-          (r.x - r.r <= 0 && r.vx < 0) ||
-          (r.x + r.r >= props.width && r.vx > 0)
-        ) {
-          r.vx = -r.vx
-        }
-        if (
-          (r.y - r.r <= 0 && r.vy < 0) ||
-          (r.y + r.r >= props.height && r.vy > 0)
-        ) {
-          r.vy = -r.vy
-        }
-        r.x = r.x + (r.vx * (endTime - now)) / 4000
-        r.y = r.y + (r.vy * (endTime - now)) / 4000
-      })
-
-      if (now < endTime) {
-        requestAnimationFrame(tick)
-      } else {
-        props.setData({
-          reds: reds.map((r) => r.x / props.width),
-          white: white.x / props.width,
-        })
-      }
-    }
-  }
-
-  resize = (width, height) => {
-    this.canvas.attr('width', width).attr('height', height)
+    })
   }
 }
-
-export default BilliardsVisualisation

@@ -10,13 +10,13 @@
 .content {
   display: flex;
   flex: 1 0 auto;
-  justify-content: center;
+  flex-direction: column;
   margin: 30px auto;
   width: 100%;
   max-width: 800px;
   padding-bottom: 45px;
 
-  @media (--tablet) {
+  @media (max-width: 900px) {
     max-width: 660px;
   }
 }

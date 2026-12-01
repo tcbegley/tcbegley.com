@@ -1,0 +1,54 @@
+---
+import { tagPath } from '../lib/blog'
+import styles from './content.module.css'
+
+interface Props {
+  title?: string
+  href?: string
+  author?: string
+  date?: Date
+  tags?: string[]
+}
+
+const { title, href, author, date, tags = [] } = Astro.props
+---
+
+<article class={styles.post}>
+  <div class={styles.postContent}>
+    {title &&
+      (href ? (
+        <h2 class={styles.title}>
+          <a href={href}>{title}</a>
+        </h2>
+      ) : (
+        <h1 class={styles.title}>{title}</h1>
+      ))}
+    {(date || author || tags.length > 0) && (
+      <div class={styles.meta}>
+        {date && (
+          <time datetime={date.toISOString()}>
+            {date.toLocaleDateString('en-GB', {
+              dateStyle: 'long',
+              timeZone: 'UTC',
+            })}
+          </time>
+        )}
+        {author && (
+          <>
+            {date && ' — '}Written by {author}
+          </>
+        )}
+        {tags.length > 0 && (
+          <div class={styles.tags}>
+            {tags.map((tag) => (
+              <a href={tagPath(tag)} class={styles.tag}>
+                #{tag}
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
+    )}
+    <slot />
+  </div>
+</article>

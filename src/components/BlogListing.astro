@@ -1,0 +1,53 @@
+---
+import type { Page } from 'astro'
+import type { CollectionEntry } from 'astro:content'
+import SiteLayout from '../layouts/SiteLayout.astro'
+import { postPath } from '../lib/blog'
+import Article from './Article.astro'
+import Navigation from './Navigation.astro'
+
+interface Props {
+  page: Page<CollectionEntry<'blog'>>
+  heading: string
+}
+
+const { page, heading } = Astro.props
+const { prev, next } = page.url
+const title =
+  page.currentPage === 1 ? heading : `${heading} — Page ${page.currentPage}`
+---
+
+<SiteLayout title={title}>
+  <h1 class="sr-only">{title}</h1>
+  {page.data.map(({ id, data: { title, author, date, tags, excerpt } }) => (
+    <Article
+      title={title}
+      href={postPath(id)}
+      author={author}
+      date={date}
+      tags={tags}
+    >
+      <p>{excerpt}</p>
+      <a
+        class="read-more"
+        href={postPath(id)}
+        aria-label={`Read more: ${title}`}
+      >
+        Read more →
+      </a>
+    </Article>
+  ))}
+  <Navigation
+    previous={prev ? { path: prev, label: 'Newer posts' } : undefined}
+    next={next ? { path: next, label: 'Older posts' } : undefined}
+  />
+</SiteLayout>
+
+<style>
+  .read-more {
+    display: inline-block;
+    text-decoration: none;
+    font-weight: bold;
+    margin: 20px 0;
+  }
+</style>

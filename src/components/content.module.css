@@ -9,7 +9,7 @@
     border-bottom: 1px solid var(--border-color);
   }
 
-  @media (--tablet) {
+  @media (max-width: 900px) {
     max-width: 660px;
   }
 
@@ -23,15 +23,12 @@
 }
 
 .title {
+  margin: 0 0 10px;
+  font-size: var(--page-title-size);
+
   a {
     text-decoration: none;
   }
-}
-
-.coverImage {
-  border-radius: 8px;
-  margin-bottom: 40px;
-  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
 }
 
 .meta {
@@ -48,6 +45,12 @@
   margin-right: 10px;
   font-weight: 800;
   color: var(--color-text-secondary);
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+  }
 }
 
 .postContent {
@@ -58,7 +61,7 @@
     border-radius: 8px;
     background: white;
     box-sizing: border-box;
-    max-width: 800px;
-    width: 100%;
+    max-width: 100%;
+    height: auto;
   }
 }

@@ -32,12 +32,12 @@
     white-space: nowrap;
     overflow: hidden;
   }
+}
 
-  &Text {
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    overflow: hidden;
-  }
+.buttonText {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
 }
 
 .iconNext {

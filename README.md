@@ -1,35 +1,32 @@
 # tcbegley.com
 
-This is the source code for my personal website. It is built with [NextJS][next-js]. A previous version was built with Gatsby and based on the [Hello Friend][hello-friend] starter.
+Personal website and blog, built with [Astro](https://astro.build). Astro builds
+the Markdown and MDX content to static HTML; the photo gallery and the Bayesian
+billiards demo use React islands.
 
 ## Development
 
-Install dependencies
+Use Node.js 24.
 
 ```sh
-npm install
-```
-
-Build development bundle with hot reloading
-
-```sh
+npm ci
 npm run dev
 ```
 
-Build a production bundle
+Use `npm run check` for Astro diagnostics, `npm run build` to generate `dist/`,
+and `npm start` to preview the production build.
 
-```sh
-npm run build
-```
+Set `FLICKR_API_KEY` in `.env.local` or in your build environment to populate
+`/photos`. Astro fetches the album at build time and never sends the key to the
+browser. Without a key, the page links to Flickr instead.
 
-Serve the production bundle
+Blog posts live in `src/content/blog/` and are published at
+`/blog/posts/<filename>`. The first listing is at `/blog`; subsequent pages use
+`/blog/2`, etc.
 
-```sh
-npm start
-```
+## Deployment
 
-Updates are automatically published when new commits are pushed to `main`.
-
-[gatsby]: https://gatsbyjs.org
-[next-js]: https://nextjs.org/
-[hello-friend]: https://github.com/panr/gatsby-starter-hello-friend
+Vercel builds and publishes updates pushed to `main`. The project uses the Astro
+framework preset, Node.js 24, and the default `dist/` output. Configure
+`FLICKR_API_KEY` on Vercel to include the gallery. Legacy redirects live in
+`vercel.json` and are applied by Vercel, not by Astro's local preview.

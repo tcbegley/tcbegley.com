@@ -1,0 +1,2 @@
+# Prettier treats inline LaTeX subscripts as Markdown emphasis.
+src/content/blog/
