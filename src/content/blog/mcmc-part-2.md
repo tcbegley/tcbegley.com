@@ -155,14 +155,15 @@ $d\theta$. Mass, including probability mass, depends on both density and volume.
 
 The normal density is always largest at the origin in any dimension, but in
 higher dimensions there is much more volume away from the origin than there is
-near the origin, which means the product of $p(\theta)$ and $d\theta$ is
-maximised in the annular region. High dimensional spaces are weird...
+near the origin. In fact, at a distance $r$ from the origin the volume contributes
+a factor proportional to $r^{d-1}$ while the density contributes a factor
+proportional to $\exp(-r^2/2)$. The product of the two is maximised at
+$r = \sqrt{d-1}$. High dimensional spaces are weird...
 
-The practical implication of this trade-off between volume and density, is that
-in high dimensions most of the probability mass is concentrated along narrow
-submanifolds, which are easy to fall off if we generate proposals with a random
-walk. To ensure the Markov Chain remains in the high probability mass region we
-need to use information about the density in our proposal distribution.
+The practical implication of this trade-off between volume and density is that
+in high dimensions most of the probability mass can be concentrated in a narrow
+region around a lower dimensional submanifold of parameter space, which is easy
+to step out of if we generate proposals with a random walk.
 
 ## Hamiltonian Monte Carlo
 
@@ -226,11 +227,12 @@ $$
     \pi(p | q) = \mathcal{N}(p | 0, M)
 $$
 
-where $M$ is known as the mass-matrix. We have freedom to choose an arbitrary
-$M$, so we would ideally make a choice that makes sampling as easy as possible.
-As it turns out, setting $M$ to be the inverse of the covariance matrix of the
-_parameters_ is equivalent to transforming parameter space in order to maximally
-decorrelate the parameters, which helps sampling. Hence we set
+where $M$ is known as the mass-matrix. We are free to choose any symmetric
+positive definite matrix $M$, so we would ideally make a choice that makes
+sampling as easy as possible. As it turns out, setting $M$ to be the inverse of
+the covariance matrix of the _parameters_ is equivalent to transforming parameter
+space so that the parameters are uncorrelated and have unit variance, which
+helps sampling. Hence we set
 
 $$
     M^{-1} := \mathbb{E}_\pi [(q - \mathbb{E}(q))(q - \mathbb{E}(q))^T]
@@ -242,7 +244,7 @@ phase, and the mass matrix is then updated for later samples. With $M$
 estimated, we have
 
 $$
-    -\log \pi(p | q) = \frac 1 2 p^T M^{-1} p + \log |M| + const
+    -\log \pi(p | q) = \frac 1 2 p^T M^{-1} p + \frac 1 2 \log |M| + const
 $$
 
 Since we are able to work with unnormalised densities, we can drop constants
@@ -266,6 +268,12 @@ $(q_0, p_0)$ for a fixed time $T$ to obtain a proposal $(q_T, p_T)$, which we
 apply the standard Metropolis acceptance criterion to. If we accept then we have
 $q^{(i+1)} = q_T$, otherwise we stay where we are and set $q^{(i+1)} = q^{(i)}$.
 
+An interesting observation is that Hamiltonian dynamics conserve energy, so
+$H(q_T, p_T) = H(q_0, p_0)$. Since the Hamiltonian is just the negative log
+density, this means our proposals will always be accepted! In practice we have
+to solve Hamilton's equations numerically, and the Metropolis acceptance
+criterion corrects for errors introduced by this approximation.
+
 So how do we obtain $q_T$? We need to numerically solve the system. Many
 numerical solvers suffer from errors that compound over time, meaning that our
 estimate of $q_T$ gets worse as $T$ gets large. Fortunately, we can exploit the
@@ -275,11 +283,10 @@ by Hamilton's equations has zero divergence.
 
 A certain class of numerical approximation schemes - known as _symplectic
 integrators_ - exactly preserve phase space volume, despite being discretised
-approximations. This limits the extent to which errors can accumulate, because
-for example diverging to infinity or spiraling to zero would typically require
-that the volume expands or contracts respectively. In particular, unlike naive
-schemes, errors do not compound, which allows us to approximate longer
-trajectories without the error becoming unacceptably large.
+approximations. They also have the rather nice property that, for sufficiently
+small step sizes, the error in the energy typically oscillates rather than
+growing over time. This is particularly useful for us, since it's the error in
+the energy that determines whether or not we accept a proposal.
 
 A simple and often used symplectic integrator is the so called leapfrog
 integrator. This sees us make a half step with $p$, using the half-updated $p$
@@ -303,17 +310,19 @@ $$
 The figure below compares the leapfrog approximator to Euler's method and a
 modified Euler's method (see the appendix at the end of this post for details).
 The analytic solution is shown in grey. We see that Euler's method diverges
-completely. The modified Euler doesn't diverge as it is volume preserving, but
-does deviate from the analytic solution at times more than the leapfrog
-integrator, while the leapfrog integrator's trajectory is very difficult to
-distinguish from the analytic solution.
+completely. The modified Euler method fares rather better, though it does
+noticeably deviate from the analytic solution at times. The leapfrog integrator's
+trajectory on the other hand is very difficult to distinguish from the analytic
+solution.
 
 <img src="/images/blog/mcmc2/integrator.gif" alt="animation of three integrators" width="1200" height="382" loading="lazy">
 
-The reason the leapfrog integrator performs better than the modified Euler
-method is because in addition to being volume preserving it is also
-_reversible_, which implies better asymptotics for the global error rate in
-terms of step size.
+For a fixed integration time the global error of the modified Euler method is
+$O(\varepsilon)$, whereas for the leapfrog integrator it is $O(\varepsilon^2)$.
+The leapfrog integrator is also _reversible_, meaning that if we negate the
+momenta and run the integrator again we retrace our steps. Together with volume
+preservation this is what allows us to use the Metropolis acceptance criterion
+(which you may recall requires a symmetric proposal distribution).
 
 ## Implementing Hamiltonian Monte Carlo
 
@@ -324,13 +333,13 @@ is as follows:
    $\varepsilon$ and a path length $L$.
 2. Given parameters $q^{(n)}$ we sample $p^{(n)} \sim \mathcal N(0, I)$. More
    generally we could sample from $\mathcal{N}(0, M)$ where
-   $M \approx \mathrm{cov}(q)$. We will however keep things simple and just use
+   $M^{-1} \approx \mathrm{cov}(q)$. We will however keep things simple and just use
    the identity matrix.
 3. We set $(q_0, p_0) = (q^{(n)}, p^{(n)})$. Evolve $(q_0, p_0)$ for $L$ steps
    using the leapfrog integrator to obtain $(q_L, p_L)$, an approximation of
    $(q(\varepsilon L), p(\varepsilon L))$.
 4. Sample $r \sim \mathrm{Unif}(0, 1)$ and let $q^{(n+1)} = q_L$ if
-   $\pi(q_L, p_L) / \pi(q^{(n)}, p^{(n)}) < r$, or $q^{(n+1)} = q^{(n)}$
+   $r < \pi(q_L, p_L) / \pi(q^{(n)}, p^{(n)})$, or $q^{(n+1)} = q^{(n)}$
    otherwise.
 5. Repeat
 
@@ -395,6 +404,7 @@ class DonutPDF:
     def grad_log_density(self, x):
         r = np.linalg.norm(x)
         if r == 0:
+            # The gradient is undefined at the origin
             return np.zeros_like(x)
         return 2 * x * (self.radius / r - 1) / self.sigma2
 ```
@@ -416,7 +426,8 @@ is accepted or rejected respectively.
 We see that not only is the acceptance rate very high, but also the Markov chain
 quickly finds its way around the donut and covers parameter space quite evenly.
 The combination of a high acceptance rate and the potential to take large steps
-will result in a low auto-correlation and hence higher effective sample size.
+can result in much lower auto-correlation and hence a higher effective sample
+size.
 
 Of course, calculating the trajectories of the Hamiltonian system at each time
 step is significantly more computationally expensive than generating a proposal
@@ -502,8 +513,8 @@ $$
 \end{aligned}
 $$
 
-This method is volume preserving, which results in much better guarantees on the
-error rate. The leapfrog integrator takes this one step further and partially
+Like the leapfrog integrator, this method is symplectic and hence volume
+preserving. The leapfrog integrator takes this one step further and partially
 updates $p$, uses the partial update to update $q$, then completes the update of
 $p$ with the updated $q$. This modification adds a symmetry which ensures
 reversibility and further improves the error bounds.

@@ -109,16 +109,17 @@ uninterested in using them for inference:
    course algorithms that try to solve such problems, using adaptive grids and
    other tricks, but they will mostly be more complicated and less general.
 
-2. A second problem, which is particularly relevant in Bayesian inference, is
-   that we need to evaluate the density $p(\theta)$, whereas typically we might
-   only know the density up to a multiplicative constant. We will see shortly
-   that MCMC methods don't have this problem, as they can proceed with an
-   unnormalised form of the density.
+2. A second complication, which is particularly relevant in Bayesian inference,
+   is that we typically only know the density $p(\theta)$ up to a multiplicative
+   constant. We could approximate this normalising constant using numerical
+   integration too, but we will see shortly that MCMC methods allow us to avoid
+   calculating it altogether.
 
 ### The Monte Carlo approximation
 
 The Monte Carlo approximation is a stochastic integral approximation. Given
-samples $\theta_s$ for $s = 1, \dots, N$ we approximate
+independent samples $\theta_s$ drawn from $p(\theta)$ for $s = 1, \dots, N$ we
+approximate
 
 $$
     \int f(\theta)p(\theta)d\theta \approx \frac 1 N \sum_{s=1}^N f(\theta_s)
@@ -131,17 +132,18 @@ $\theta_s$ will be concentrated where $p$ is large. As a result we can think of
 the samples as being like an adaptive grid, which places more grid points in
 regions that have more influence on the value of the integral.
 
-From the
-[Central Limit Theorem](https://en.wikipedia.org/wiki/Central_limit_theorem) we
-can deduce that asymptotically as $N\rightarrow \infty$
+Assuming that $f(\theta)$ has finite variance under $p$, we can deduce from the
+[Central Limit Theorem](https://en.wikipedia.org/wiki/Central_limit_theorem)
+that asymptotically as $N\rightarrow \infty$
 
 $$
     \frac 1 N \sum_{s=1}^N f(\theta_s) \sim \mathcal N \left(\mathbb{E}_p(f(\theta)), \frac{\mathrm{var}_p(f(\theta))}{N}\right)
 $$
 
-from which we learn that the variance of the Monte Carlo estimator, or
-specifically the asymptotics thereof, are _independent of the dimension of
-$\theta$_! This remarkable fact is one of the key reasons that the Monte Carlo
+from which we learn that the standard error of the Monte Carlo estimator decays
+like $N^{-1/2}$, _independently of the dimension of $\theta$_! While the variance
+of $f(\theta)$ may itself depend on the dimension, the rate of convergence does
+not. This remarkable fact is one of the key reasons that the Monte Carlo
 estimator is so powerful when it comes to estimating high dimensional integrals.
 
 ## Drawing samples
@@ -155,24 +157,26 @@ approach will have the same exponential scaling with dimension as the
 deterministic integral evaluation, so really we've just shifted the complexity
 into the drawing of samples.
 
-An interesting observation however, which opens the door to MCMC algorithms is
+An interesting observation however, which opens the door to MCMC algorithms, is
 that the independence requirement can be relaxed. We can use correlated samples
-instead, but the variance in the estimator will decay slower than $N^{-1/2}$. In
-fact we can quantify the price we pay for not having independent samples. We
+instead, though this will typically increase the standard error of our estimator.
+In fact we can quantify the price we pay for not having independent samples. We
 introduce $N_{eff}$, the effective sample size, defined as
 
 $$
     N_{eff} := \frac{N}{1 + 2 \sum_{k=1}^\infty \rho_k}
 $$
 
-where $\rho_k$ are the lag-$k$ auto-correlations in the sample. It can be shown
-that the variance in the estimator decays like $N_{eff}^{-1/2}$, and so in some
-sense our $N$ correlated samples are "as good as" $N_{eff}$ independent samples.
+where $\rho_k$ is the lag-$k$ autocorrelation of $f(\theta_s)$. Under suitable
+regularity conditions, it can be shown that the standard error of the estimator
+decays like $N_{eff}^{-1/2}$, and so in some sense our $N$ correlated samples are
+"as good as" $N_{eff}$ independent samples.
 
-Notice that the less correlated the samples, the larger $N_{eff}$, so when
-drawing samples we want to find a balance of drawing as many samples as possible
-(increasing $N$) with making sure that those samples are as uncorrelated as
-possible (reducing the denominator). Both of these things will increase
+Notice that positive autocorrelation reduces the effective sample size, while
+negative autocorrelation can actually result in an effective sample size _larger_
+than $N$! When drawing samples we therefore want to find a balance between
+drawing as many samples as possible (increasing $N$) and reducing the sum of the
+autocorrelations (reducing the denominator). Both of these things will increase
 $N_{eff}$, but they are likely to be in tension.
 
 ### Markov chains
@@ -200,10 +204,10 @@ according to the stationary distribution. Furthermore we have that the Markov
 chain will converge to that stationary distribution from any starting position.
 
 The practical implication therefore is that if we can construct a Markov chain
-whose stationary distribution is the target distribution, then we know that
-samples from the chain will look more and more like samples from the target
-distribution if we evolve the chain for long enough. This is precisely what the
-Metropolis algorithm does.
+satisfying these regularity conditions whose stationary distribution is the target
+distribution, then we know that samples from the chain will look more and more
+like samples from the target distribution if we evolve the chain for long enough.
+This is precisely what the Metropolis algorithm allows us to do.
 
 ### The Metropolis algorithm
 
@@ -250,7 +254,7 @@ Notice that because the target distribution only enters the algorithm in the
 form of this ratio, it is ok if we only know the target distribution up to a
 multiplicative constant independent of $\theta$, as such constants will cancel
 out anyway. This is exactly the situation we find ourselves in when doing
-Bayesian inference. It's easy to specify the unnormalised prior as the product
+Bayesian inference. It's easy to specify the unnormalised posterior as the product
 of the prior and the likelihood
 
 $$
@@ -352,6 +356,10 @@ covariance matrix.
 We can put this all together and draw samples
 
 ```python
+target = MultivariateNormalPDF(
+    np.array([0, 0]), np.array([[1, 0.8], [0.8, 1]])
+)
+
 samples = metropolis(
     target=target,
     initial=lambda: np.array([0, 0]),
@@ -393,13 +401,14 @@ def sigmoid(arr):
 alpha = -1.5
 beta = np.array([1.5, -1.6])
 
+np.random.seed(42)
 data = np.random.multivariate_normal(
     np.zeros(2), np.array([[4, -2], [-2, 4]]), size=10
 )
 labels = np.random.binomial(1, p=sigmoid(data @ beta + alpha))
 ```
 
-This gives us ten data points with five belonging to each class
+For this seed we get ten data points with five belonging to each class.
 
 ![scatter plot of 2D data](../../assets/blog/mcmc1/data.png)
 
@@ -499,11 +508,12 @@ is shown below.
 
 ![logistic regression prediction heatmap](../../assets/blog/mcmc1/logistic-heatmap.png)
 
-There we have it, a simple logistic regression solved by MCMC. From the heatmap
-you can see there is some uncertainty in the decision boundary, a consequence of
-the range of plausible parameters that could have given rise to the observed
-data. This is just one example of the benefits of inferring a distribution over
-parameters rather that simply a point estimate.
+There we have it, a simple logistic regression solved by MCMC. Notice the
+bow-tie shape in the heatmap. Different plausible decision boundaries tend to
+disagree more the further we move from the observed data. By averaging over the
+posterior our predictions naturally account for this uncertainty, whereas had we
+used a point estimate of the parameters the transition from red to blue would
+have been of uniform width.
 
 You'll notice that it was pretty easy to separate concerns in our implementation
 of Metropolis. Once the core logic was in place (the `metropolis` function) we
@@ -551,8 +561,9 @@ $$
 where $T$ is the transition kernel. Note that the transition kernel incorporates
 the accept / reject step and is _not_ the same as the proposal distribution.
 
-To prove this let's pick arbitrary $\theta_a$ and $\theta_b$. Suppose
-$p(\theta_a) > p(\theta_b)$, which we may do without loss of generality. Then
+To prove this let's pick arbitrary $\theta_a$ and $\theta_b$. If
+$\theta_a = \theta_b$ the result is trivial, so suppose they are distinct.
+Without loss of generality we may assume $p(\theta_a) \geq p(\theta_b)$. Then
 the proposal $\theta_a$ will always be accepted from state $\theta_b$ so
 $T(\theta_a | \theta_b) = J(\theta_a | \theta_b)$ and hence
 
